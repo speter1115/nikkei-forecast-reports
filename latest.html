@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日経225予測レポート - 2026年4月30日（木）</title>
+<style>
+  :root {
+    --bg: #F4F6F9; --surface: #FFFFFF; --surface-2: #F8FAFC;
+    --border: #DCE0E6; --text-primary: #0F1828;
+    --text-secondary: #495161; --text-muted: #8590A0;
+    --accent: #1E5BCC; --up: #0E7A3F; --up-bg: #E5F4EB;
+    --down: #C2362E; --down-bg: #FBE8E6; --neutral: #8590A0;
+    --warn-bg: #FFF6E0; --warn-text: #7A4D08; --warn-border: #F0C75E;
+    --beta-bg: #EEE9FB; --beta-text: #5C2BA8;
+    --conf-track: #E2E6EC;
+    --shadow: 0 2px 6px rgba(15,22,36,0.06);
+    --radius: 10px; --radius-sm: 6px;
+    --space-1: 3px; --space-2: 6px; --space-3: 10px; --space-4: 14px;
+    --fs-micro: clamp(9px, 2.4vw, 10px);
+    --fs-small: clamp(10px, 2.8vw, 11px);
+    --fs-base: clamp(12px, 3.4vw, 13px);
+    --fs-md: clamp(13px, 3.8vw, 15px);
+    --fs-lg: clamp(16px, 4.4vw, 18px);
+    --fs-xl: clamp(20px, 6.4vw, 26px);
+    --fs-2xl: clamp(28px, 8.4vw, 36px);
+  }
+  html[data-theme="dark"] {
+    --bg: #0A0E14; --surface: #141A24; --surface-2: #0F1622;
+    --border: #232A38; --text-primary: #ECEFF4;
+    --text-secondary: #A4ADBC; --text-muted: #6B7689;
+    --up-bg: #0E2A1B; --down-bg: #2C1413;
+    --warn-bg: #2A2114; --warn-text: #E5B266; --warn-border: #6B4F1A;
+    --beta-bg: #1F1738; --beta-text: #B498F0;
+    --conf-track: #232A38;
+    --shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    background: var(--bg); color: var(--text-primary);
+    font-size: var(--fs-base); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .report { max-width: 430px; margin: 0 auto; padding: var(--space-3); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-2); box-shadow: var(--shadow);
+  }
+  .section-bar { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2) 0; }
+  .section-bar h3 { margin: 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.04em; }
+  .section-bar .accent { width: 3px; height: 14px; border-radius: 2px; background: var(--accent); }
+  .section-bar .meta { margin-left: auto; font-size: var(--fs-micro); color: var(--text-muted); }
+  .header-card { padding: var(--space-3) var(--space-4); }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: var(--fs-small); color: var(--text-secondary);
+  }
+  .header-top .badge {
+    background: var(--accent); color: #fff; font-size: var(--fs-micro); font-weight: 700;
+    padding: 2px 6px; border-radius: 4px; letter-spacing: 0.06em;
+  }
+  .price-block {
+    display: grid; grid-template-columns: 1fr auto; align-items: end;
+    gap: var(--space-2); margin-top: var(--space-2);
+  }
+  .price-main {
+    font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1;
+    font-feature-settings: "tnum";
+  }
+  .change-pill {
+    display: inline-block; padding: 3px 8px; border-radius: 12px;
+    font-size: var(--fs-base); font-weight: 700;
+  }
+  .change-pill.down { background: var(--down-bg); color: var(--down); }
+  .change-pill.up { background: var(--up-bg); color: var(--up); }
+  .change-pill.neu { background: var(--surface-2); color: var(--neutral); }
+  .price-sub { font-size: var(--fs-small); color: var(--text-muted); margin-top: var(--space-1); font-feature-settings: "tnum"; }
+  .market-sum {
+    margin-top: var(--space-3); padding-top: var(--space-2);
+    border-top: 1px dashed var(--border);
+    font-size: var(--fs-small); color: var(--text-secondary); line-height: 1.45;
+  }
+  .sparkline { width: 100%; height: 38px; margin-top: var(--space-2); }
+  .summary3 {
+    background: linear-gradient(135deg, rgba(30,91,204,0.08), rgba(14,122,63,0.08));
+    border: 1px solid var(--border);
+  }
+  .summary3-row { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: center; }
+  .summary3-arrow {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 800; line-height: 1;
+  }
+  .summary3-arrow.up { background: var(--up-bg); color: var(--up); }
+  .summary3-arrow.down { background: var(--down-bg); color: var(--down); }
+  .summary3-arrow.neu { background: var(--surface-2); color: var(--neutral); }
+  .summary3-headline { font-size: var(--fs-md); font-weight: 700; line-height: 1.35; }
+  .summary3-detail { font-size: var(--fs-small); color: var(--text-secondary); font-feature-settings: "tnum"; }
+  .beta-tag {
+    display: inline-block;
+    background: var(--beta-bg); color: var(--beta-text);
+    font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.04em;
+    padding: 1px 5px; border-radius: 3px; margin-left: 4px;
+  }
+  .pred-table { width: 100%; border-collapse: collapse; }
+  .pred-table tr { border-bottom: 1px solid var(--border); }
+  .pred-table tr:last-child { border-bottom: none; }
+  .pred-table td { padding: var(--space-2) 0; vertical-align: middle; }
+  .pred-table td.icon { width: 26px; }
+  .pred-table td.label { font-size: var(--fs-small); color: var(--text-secondary); font-weight: 600; width: 80px; }
+  .pred-table td.bar { padding-right: var(--space-2); }
+  .pred-table td.value { text-align: right; font-size: var(--fs-md); font-weight: 700; font-feature-settings: "tnum"; }
+  .conf-track { height: 4px; background: var(--conf-track); border-radius: 2px; overflow: hidden; }
+  .conf-fill { height: 100%; border-radius: 2px; }
+  .conf-pct { font-size: var(--fs-micro); color: var(--text-muted); margin-top: 2px; font-feature-settings: "tnum"; }
+  .pred-warn { font-size: var(--fs-micro); color: var(--warn-text); margin-top: 2px; }
+  .ind-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+  .ind-cell {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: var(--space-2); text-align: center;
+  }
+  .ind-name { font-size: var(--fs-micro); color: var(--text-muted); letter-spacing: 0.04em; font-weight: 600; }
+  .ind-val { font-size: var(--fs-base); font-weight: 700; margin-top: 2px; font-feature-settings: "tnum"; }
+  .ind-delta { font-size: var(--fs-micro); margin-top: 1px; font-feature-settings: "tnum"; }
+  .ind-source { font-size: 8px; color: var(--text-muted); margin-top: 2px; }
+  .ind-fetched { font-size: var(--fs-micro); color: var(--text-muted); text-align: right; margin-top: var(--space-2); }
+  .chips { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+  .chip-row { display: grid; grid-template-columns: 18px 1fr 36px; gap: var(--space-2); align-items: center; }
+  .chip-rank {
+    font-size: var(--fs-micro); font-weight: 700; color: #fff;
+    background: var(--accent); border-radius: 50%;
+    width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .chip-text { font-size: var(--fs-base); line-height: 1.4; }
+  .chip-bar-track { height: 6px; background: var(--conf-track); border-radius: 3px; overflow: hidden; grid-column: 2/4; margin-top: 2px; }
+  .chip-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+  .chip-pct { font-size: var(--fs-small); font-weight: 700; color: var(--accent); text-align: right; font-feature-settings: "tnum"; }
+  .news-row {
+    display: grid; grid-template-columns: 26px 1fr 16px;
+    gap: var(--space-2); align-items: center;
+    padding: var(--space-2) 0; border-bottom: 1px solid var(--border);
+  }
+  .news-row:last-child { border-bottom: none; }
+  .news-row a { color: inherit; text-decoration: none; display: contents; }
+  .news-pill {
+    width: 26px; text-align: center;
+    font-size: var(--fs-micro); font-weight: 700; padding: 2px 0; border-radius: 3px;
+  }
+  .news-pill.pos { background: var(--up-bg); color: var(--up); }
+  .news-pill.neg { background: var(--down-bg); color: var(--down); }
+  .news-pill.neu { background: var(--surface-2); color: var(--neutral); border: 1px solid var(--border); }
+  .news-text { font-size: var(--fs-base); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .news-meta { font-size: 9px; color: var(--text-muted); margin-top: 1px; }
+  .bt-pending {
+    background: var(--warn-bg); color: var(--warn-text);
+    padding: var(--space-3); border-radius: var(--radius-sm);
+    font-size: var(--fs-small); line-height: 1.5;
+    border: 1px solid var(--warn-border);
+  }
+  .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+  .nav-tile {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: var(--space-3); background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    text-decoration: none; color: var(--text-primary);
+  }
+  .nav-tile-label { font-size: var(--fs-small); font-weight: 700; }
+  .nav-tile-desc { font-size: var(--fs-micro); color: var(--text-muted); line-height: 1.4; }
+  .data-status {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-micro); color: var(--text-muted); line-height: 1.5;
+  }
+  .data-status .ok-line { color: var(--text-secondary); }
+  .data-status .warn-line { color: var(--warn-text); margin-top: 2px; }
+  .theme-toggle {
+    position: fixed; top: 12px; right: 12px; z-index: 100;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-primary); cursor: pointer;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; padding: 0;
+  }
+  .theme-toggle .icon-sun { display: inline; } .theme-toggle .icon-moon { display: none; }
+  html[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+  html[data-theme="dark"] .theme-toggle .icon-moon { display: inline; }
+  .disclaimer {
+    text-align: center; font-size: var(--fs-micro); color: var(--text-muted);
+    padding: var(--space-3) var(--space-2) 0; line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="テーマ切替">
+  <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
+</button>
+
+<div class="report">
+
+  <!-- 1. Header -->
+  <div class="card header-card">
+    <div class="header-top">
+      <span>2026年4月30日（木） 04:30 JST 配信</span>
+      <span class="badge">N225</span>
+    </div>
+    <div class="price-block">
+      <div>
+        <div class="price-main">59,304<span style="font-size:var(--fs-md);color:var(--text-muted);font-weight:500;">円</span></div>
+        <div class="price-sub">前日終値（04月30日引け） ／ 高 59,560・安 59,100</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="change-pill down">
+          ▼ 1.02%
+        </span>
+<div class="price-sub" style="margin-top:4px;">前日比 -612円</div>      </div>
+    </div>
+    <svg class="sparkline" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="grad-spark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="M 0,21 L 14,28 L 28,34 L 41,32 L 55,26 L 69,27 L 83,28 L 97,33 L 110,36 L 124,26 L 138,31 L 152,29 L 166,28 L 179,28 L 193,17 L 207,19 L 221,15 L 234,16 L 248,12 L 262,11 L 276,6 L 290,9 L 303,8 L 317,6 L 331,5 L 345,7 L 359,5 L 372,2 L 386,4 L 400,6 L 400,38 L 0,38 Z" fill="url(#grad-spark)"/>
+      <path d="M 0,21 L 14,28 L 28,34 L 41,32 L 55,26 L 69,27 L 83,28 L 97,33 L 110,36 L 124,26 L 138,31 L 152,29 L 166,28 L 179,28 L 193,17 L 207,19 L 221,15 L 234,16 L 248,12 L 262,11 L 276,6 L 290,9 L 303,8 L 317,6 L 331,5 L 345,7 L 359,5 L 372,2 L 386,4 L 400,6" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <!-- 1.5. 3秒サマリ -->
+  <div class="card summary3">
+    <div class="section-bar"><span class="accent"></span><h3>今日の3秒サマリ</h3></div>
+    <div class="summary3-row">
+      <div class="summary3-arrow up" aria-label="短期予測">▲</div>
+      <div>
+        <div class="summary3-headline">短期は<strong style="color:var(--up);">上昇</strong>方向（信頼度66%）</div>
+        <div class="summary3-detail">5日先予測 59,440円 ／ 現在値から +0.23%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 予測サマリ -->
+  <div class="card">
+    <div class="section-bar"><span class="accent"></span><h3>予測サマリ（3スケール）</h3></div>
+    <table class="pred-table">
+      <tr>
+        <td class="label">短期 5日</td>
+        <td class="bar">
+          <div class="conf-track"><div class="conf-fill" style="width:66%;background:var(--up);"></div></div>
+          <div class="conf-pct">信頼度 66%</div>
+        </td>
+        <td class="value" style="color:var(--up);">▲ 59,440</td>
+      </tr>
+      <tr>
+        <td class="label">中期 2ヶ月<span class="beta-tag">BETA</span></td>
+        <td class="bar">
+          <div class="conf-track"><div class="conf-fill" style="width:40%;background:var(--up);"></div></div>
+          <div class="conf-pct">信頼度 40%</div>
+        </td>
+        <td class="value" style="color:var(--up);">▲ 71,361</td>
+      </tr>
+      <tr>
+        <td class="label">長期 6ヶ月<span class="beta-tag">BETA</span></td>
+        <td class="bar">
+          <div class="conf-track"><div class="conf-fill" style="width:35%;background:var(--down);"></div></div>
+          <div class="conf-pct">信頼度 35%</div>
+        </td>
+        <td class="value" style="color:var(--down);">▼ 57,286</td>
+      </tr>
+    </table>
+    <div class="pred-warn">⚠️ 中期予測がベースラインのdrift外挿で極端値となっています。Phase 2でLightGBM置換予定。</div>
+    <div style="font-size:var(--fs-small);color:var(--text-muted);margin-top:var(--space-2);">
+      ※ 全モデル ベースライン v1（短期=継続+MA回帰 / 中期=ドリフト外挿 / 長期=レンジ統計）
+    </div>
+  </div>
+
+  <!-- 3. 主要指標 -->
+  <div class="card">
+    <div class="section-bar"><span class="accent"></span><h3>主要指標</h3><span class="meta">2026-04-24 終値</span></div>
+    <div class="ind-grid">
+      <div class="ind-cell">
+        <div class="ind-name">USD/JPY</div>
+        <div class="ind-val">159.35円</div>
+        <div class="ind-source">FRED</div>
+      </div>
+      <div class="ind-cell">
+        <div class="ind-name">S&amp;P 500</div>
+        <div class="ind-val">7,136</div>
+        <div class="ind-source">FRED</div>
+      </div>
+      <div class="ind-cell">
+        <div class="ind-name">VIX</div>
+        <div class="ind-val">17.83</div>
+        <div class="ind-source">FRED</div>
+      </div>
+      <div class="ind-cell">
+        <div class="ind-name">米10年金利</div>
+        <div class="ind-val">4.36%</div>
+        <div class="ind-source">FRED</div>
+      </div>
+    </div>
+    <div class="ind-fetched">最終取得: 2026/04/30 03:15 JST</div>
+  </div>
+
+  <!-- 4. 短期予測の根拠 -->
+  <div class="card">
+    <div class="section-bar"><span class="accent"></span><h3>短期予測の根拠 TOP3</h3></div>
+    <div class="chips">
+      <div class="chip-row">
+        <span class="chip-rank">1</span>
+        <span class="chip-text">前日比 -1.02% を5日減衰で継続と仮定</span>
+        <span class="chip-pct">50%</span>
+        <div class="chip-bar-track" style="grid-column:2/4;"><div class="chip-bar-fill" style="width:50%;"></div></div>
+      </div>
+      <div class="chip-row">
+        <span class="chip-rank">2</span>
+        <span class="chip-text">MA5(59,723) と MA20(57,422) の乖離 +2,301</span>
+        <span class="chip-pct">30%</span>
+        <div class="chip-bar-track" style="grid-column:2/4;"><div class="chip-bar-fill" style="width:30%;"></div></div>
+      </div>
+      <div class="chip-row">
+        <span class="chip-rank">3</span>
+        <span class="chip-text">10日ボラティリティ 1.12%（中位）</span>
+        <span class="chip-pct">20%</span>
+        <div class="chip-bar-track" style="grid-column:2/4;"><div class="chip-bar-fill" style="width:20%;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 注目ニュース -->
+  <div class="card">
+    <div class="section-bar"><span class="accent"></span><h3>注目ニュース TOP5</h3><span class="meta">直近24h</span></div>
+    <div class="news-row">
+      <a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE9Oa2JuNmF1aHNYR3pCeVh2aGhXbjhnU090X0FaU01IX09rajkzWjRTeVBjNEZTMjd2TGxGNUl6QkZOdEs4WFVITDlUUFdUZVZWakhOMVpILWxsYTZrb0RFRmVkbGU?oc=5" target="_blank" rel="noopener">
+        <span class="news-pill neu">中立</span>
+        <div>
+          <div class="news-text">日経平均株価、一時７００円超下落…５万９２００円台で推移 - 読売新聞</div>
+          <div class="news-meta">google_jp_nikkei · 2026-04-30 00:10</div>
+        </div>
+        <span style="color:var(--text-muted);">›</span>
+      </a>
+    </div>
+    <div class="news-row">
+      <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTFAtOFAzSzlnOHpXQ1hxeEVxNF9ZMHFjTzhBV29PeVMwcV9oUmtBY2Q4LWEycnlnTlg0bDE2UThORVFzUGNaZjNyeXJPcGoxSzBNNFkwTDI0OGx6bDh2cDFJVmExSQ?oc=5" target="_blank" rel="noopener">
+        <span class="news-pill neu">中立</span>
+        <div>
+          <div class="news-text">FX/為替「ドル/円今日の予想」 外為どっとコム トゥデイ 2026年4月30日号 - 外為どっとコム</div>
+          <div class="news-meta">google_jp_fx · 2026-04-29 23:41</div>
+        </div>
+        <span style="color:var(--text-muted);">›</span>
+      </a>
+    </div>
+    <div class="news-row">
+      <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE9VQkdWWGt1cXhHNDlfWlBHT1V0SG9yeVA5VU1KLWdmdDY5S0pJZUxpS1BUeWZ6dWlqZzQ0TzNqVk1HYlZfbmZ2Uw?oc=5" target="_blank" rel="noopener">
+        <span class="news-pill neu">中立</span>
+        <div>
+          <div class="news-text">【本日の見通し】ドル高継続を意識、ユーロとポンドは会合結果待ち - みんかぶ FX/為替</div>
+          <div class="news-meta">google_jp_fx · 2026-04-29 23:03</div>
+        </div>
+        <span style="color:var(--text-muted);">›</span>
+      </a>
+    </div>
+    <div class="news-row">
+      <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxNSS1TWF8wSUc1cHh6WDBneUNVemNlZHktLW5nVGptRm1HeHVMaHNFTk9EZFJ1SUEzSUpJM2dCSGMwLVNTdkwzRmJXbjhmRV9JNFFWMDMybUZhX3NxU2dwYlhubkZuZmxJODZseGN3eV9ncGpUOV9WRkhYVEhxNEswSEkwd0hDclU?oc=5" target="_blank" rel="noopener">
+        <span class="news-pill neu">中立</span>
+        <div>
+          <div class="news-text">シカゴ日経平均先物 大取終値比 1105円安 （4月29日）(株探ニュース) - Yahoo!ファイナンス</div>
+          <div class="news-meta">google_jp_nikkei · 2026-04-29 22:42</div>
+        </div>
+        <span style="color:var(--text-muted);">›</span>
+      </a>
+    </div>
+    <div class="news-row">
+      <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE43WlVmT1RoM3lTSV9DRkdHU09wVXJuZF91eXJqM0FSallaSU12NzMxY3NsTU1Hd29kY3FnNUZfNUltNkt0b1M0Ug?oc=5" target="_blank" rel="noopener">
+        <span class="news-pill neu">中立</span>
+        <div>
+          <div class="news-text">朝のドル円は１６０円３０銭台＝東京為替 - みんかぶ FX/為替</div>
+          <div class="news-meta">google_jp_fx · 2026-04-29 22:23</div>
+        </div>
+        <span style="color:var(--text-muted);">›</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 6. 答え合わせ -->
+  <div class="card">
+    <div class="section-bar"><span class="accent"></span><h3>直近の答え合わせ</h3><span class="meta">短期=過去1週間</span></div>
+    <div class="bt-pending">
+      📊 <strong>履歴蓄積中</strong>：日次予測×実績の比較は <strong>2026年05月07日（運用1週間後）から表示開始</strong>予定です。それまではアンサンブル重みも初期値（均等）で運用します。<br>
+      <span style="color:var(--text-muted);font-size:var(--fs-micro);">中期=過去1〜3ヶ月／長期=過去6〜12ヶ月の答え合わせはPhase 2以降。</span>
+    </div>
+  </div>
+
+  <!-- 7. 学習進捗（日曜のみ） -->
+
+  <!-- 9. もっと見る -->
+  <div class="card">
+    <div class="section-bar"><span class="accent"></span><h3>もっと見る</h3></div>
+    <div class="nav-grid">
+      <a class="nav-tile" href="./stocks/index.html">
+        <span class="nav-tile-label">📊 個別銘柄レポート</span>
+        <span class="nav-tile-desc">8銘柄ウォッチ</span>
+      </a>
+      <a class="nav-tile" href="./sectors/index.html">
+        <span class="nav-tile-label">🏭 業種別指数</span>
+        <span class="nav-tile-desc">TOPIX-17（Phase 2予定）</span>
+      </a>
+      <a class="nav-tile" href="./history/index.html">
+        <span class="nav-tile-label">🗓 過去レポート</span>
+        <span class="nav-tile-desc">日次レポート履歴</span>
+      </a>
+      <a class="nav-tile" href="./about.html">
+        <span class="nav-tile-label">ℹ️ このアプリについて</span>
+        <span class="nav-tile-desc">予測ロジック・データソース</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 10. データ取得状況 -->
+  <div class="card">
+    <div class="section-bar"><span class="accent"></span><h3>データ取得状況</h3><span class="meta">2026/04/30 03:15 JST</span></div>
+    <div class="data-status">
+      <div class="ok-line">✅ 日経225（Yahoo Finance）／ FRED 5系列／ Google News RSS：すべて正常取得</div>
+    </div>
+  </div>
+
+  <!-- 11. 免責 -->
+  <div class="disclaimer">
+    本レポートは個人参考用です。投資判断は自己責任で。<br>
+    予測値は統計モデルによる推定であり、将来の値動きを保証しません。
+  </div>
+</div>
+
+<script>
+  (function() {
+    var KEY = 'nikkei-forecast-theme';
+    var html = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (saved === 'dark') html.setAttribute('data-theme', 'dark');
+    var btn = document.getElementById('themeToggle');
+    if (btn) {
+      btn.addEventListener('click', function() {
+        var current = html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') html.setAttribute('data-theme', 'dark');
+        else html.removeAttribute('data-theme');
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+      });
+    }
+  })();
+</script>
+</body>
+</html>
